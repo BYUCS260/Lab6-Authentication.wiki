@@ -444,7 +444,7 @@ Test your application to make sure you can create a new user, change the colors 
 You will find that you need to install several packages:
 <pre>
 npm install 
-npm install express-session connect-mongo ejs
+npm install --save express-session connect-mongo ejs
 </pre>
 
 You can run it by typing:
