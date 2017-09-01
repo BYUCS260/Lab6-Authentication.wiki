@@ -11,6 +11,7 @@ mkdir static/js
 
 #2. Create a schema for your user document.  
 Notice that the schema defined implements a unique username as well as email, color, and hashed_password fields. The final line creates the model in Mongoose.  Put this file in models/users_model.js
+
 ```javascript
 var mongoose = require('mongoose'),
     Schema = mongoose.Schema;
@@ -22,6 +23,7 @@ var UserSchema = new Schema({
 });
 mongoose.model('User', UserSchema);
 ```
+
 #2. Now implement the Express webserver for the application. 
 When you created a project before, this code was in app.js.  The book puts it in a file named "auth_server.js".You should recognize much of the code. The general flow of this code is to first require the necessary modules, connect to the MongoDB database, configure the Express server, and begin listening.
 The line "require('./models/users_model.js');" ensures that the User model is registered in Mongoose:
@@ -56,8 +58,9 @@ app.use(expressSession({
     })
   }));
 require('./routes')(app);
-app.listen(3000);
+app.listen(3006);
 ```
+
 #3. Now add the routes.js file. 
 This file implements the routes necessary to support signup, login, editing, and user deletion. This code also implements static routes that support loading the static files.
 
@@ -121,6 +124,7 @@ module.exports = function(app) {
 
 #4. Now you need to implement the route code to support interaction with the MongoDB model. 
 Put it in "controllers/users_controller.js".
+
 ```javascript
 var crypto = require('crypto');
 var mongoose = require('mongoose'),
@@ -225,6 +229,7 @@ exports.deleteUser = function(req, res){
   });
 };
 ```
+
 The logic for the "signup" route first creates a new User object and then adds the email address and hashed password, using the hashPW() function defined in the same file. Then the Mongoose save() method is called on the object to store it in the database. On error, the user is redirected back to the signup page.
 
 If the user saves successfully, the ID created by MongoDB is added as the req.session.user property, and the username is added as the req.session.username. The request is then directed to the index page.  The req.session information is passed back and forth using cookies.
@@ -243,116 +248,149 @@ These views are intentionally very basic to allow you to see the interaction bet
 These views are implemented as EJS templates. This chapter uses the EJS render engine because it is very similar to HTML, so you do not need to learn a new template language, such as Jade. However, you can use any template engine that is supported by Express to produce the same results.
 
 Create views/index.html
-```
+
+```html
 <!doctype html>
 <html ng-app="myApp">
+
 <head>
-  <title>User Login and Sessions</title>
-  <link rel="stylesheet" type="text/css" 
-      href="/static/css/styles.css" />
+    <title>User Login and Sessions</title>
+    <link rel="stylesheet" type="text/css" href="/static/css/styles.css" />
 </head>
+
 <body>
-  <div ng-controller="myController">
-    <h2>Welcome. You are Logged In as <%= username %></h2>
-    <a href="/logout">logout</a>
-    <a href="/user">Edit User</a>
-    <p>Place Your Code Here<p>
-  </div>
-  <hr><%= msg %>
-  <hr>Color <%= color %>
-  <script src="http://code.angularjs.org/1.2.9/angular.min.js"></script>
-  <script src="/static/js/my_app.js"></script>
+    <div ng-controller="myController">
+        <h2 id="welcomeText">Welcome. You are Logged In as
+            <%= username %>
+        </h2>
+        <a id="logoutLink" href="/logout">logout</a>
+        <a id="editLink" href="/user">Edit User</a>
+        <p>Place Your Code Here
+            <p>
+    </div>
+    <hr>
+    <span id="indexMsg">
+        <%= msg %>
+    </span>
+    <hr>
+    <span id="colorText">
+    Color
+        <%= color %>
+      </span>
+    <script src="http://code.angularjs.org/1.2.9/angular.min.js"></script>
+    <script src="/static/js/my_app.js"></script>
 </body>
+
 </html>
 ```
+
 Then create views/login.html
-```
+
+```html
 <!doctype html>
 <html>
+
 <head>
-  <title>User Login and Sessions</title>
-  <link rel="stylesheet" type="text/css" 
-        href="/static/css/styles.css" />
+    <title>User Login and Sessions</title>
+    <link rel="stylesheet" type="text/css" href="/static/css/styles.css" />
 </head>
+
 <body>
-  <div class="form-container">
-    <p class="form-header">Login</p>
-    <form method="POST" action="/login">
-        <label>Username:</label>
-        <input type="text" name="username"><br>
-        <label>Password:</label>
-        <input type="password" name="password"><br>
-        <input type="submit" value="Login">
-    </form>
-  </div>
-  <a href="/signup">Sign Up</a>
-  <hr><%= msg %>
+    <div class="form-container">
+        <p class="form-header">Login</p>
+        <form method="POST" action="/login">
+            <label>Username:</label>
+            <input type="text" id="username" name="username"><br>
+            <label>Password:</label>
+            <input type="password" id="password" name="password"><br>
+            <input type="submit" id="login" value="Login">
+        </form>
+    </div>
+    <a id="signUpLink" href="/signup">Sign Up</a>
+    <hr>
+    <span id="loginMsg">
+    <%= msg %>
+    </span>
 </body>
+
 </html>
 ```
+
 Then create views/signup.html
-```
+
+```html
 <!doctype html>
 <html>
+
 <head>
-  <title>User Login and Sessions</title>
-  <link rel="stylesheet" type="text/css" 
-      href="/static/css/styles.css" />
+    <title>User Login and Sessions</title>
+    <link rel="stylesheet" type="text/css" href="/static/css/styles.css" />
 </head>
+
 <body>
-  <div class="form-container">
-    <p class="form-header">Sign Up</p>
-    <form method="POST" action="/signup">
-      <label>Username:</label>
-        <input type="text" name="username"><br>
-      <label>Password:</label>
-        <input type="password" name="password"><br>
-      <label>Email:</label>
-        <input type="email" name="email"><br>
-      <input type="submit" value="Register">
-    </form>       
-  </div>
-  <hr><%= msg %>
+    <div class="form-container">
+        <p class="form-header">Sign Up</p>
+        <form method="POST" action="/signup">
+            <label>Username:</label>
+            <input type="text" id="username" name="username"><br>
+            <label>Password:</label>
+            <input type="password" id="password" name="password"><br>
+            <label>Email:</label>
+            <input type="email" id="email" name="email"><br>
+            <input type="submit" id="register" value="Register">
+        </form>
+    </div>
+    <hr>
+    <span id="signupMsg">
+    <%= msg %>
+    </span>
 </body>
+
 </html>
 ```
+
 Then create views/user.html
-```
+
+```html
 <!doctype html>
 <html ng-app="myApp">
+
 <head>
-  <title>User Login and Sessions</title>
-  <link rel="stylesheet" type="text/css" 
-      href="/static/css/styles.css" />
+    <title>User Login and Sessions</title>
+    <link rel="stylesheet" type="text/css" href="/static/css/styles.css" />
 </head>
+
 <body>
-  <div class="form-container" ng-controller="myController">
-    <p class="form-header">User Profile</p>
-    <form method="POST" action="/user/update">
-       <label>Username:</label>
-         <input type="text" name="username" 
-                ng-model="user.username" disabled><br>
-       <label>Email:</label>
-         <input type="email" name="email" 
-                ng-model="user.email"><br>
-       <label>Favorite Color:</label>
-         <input type="text" name="color" 
-                ng-model="user.color"><br>
-       <input type="submit" value="Save">
-    </form>       
-  </div>
-  <form method="POST" action="/user/delete">
-    <input type="submit" value="Delete User">
-  </form>
-  <hr><%= msg %>
-  <script src="http://code.angularjs.org/1.2.9/angular.min.js"></script>
-  <script src="/static/js/my_app.js"></script>
-  <a href="/">Home</a>
+    <div class="form-container" ng-controller="myController">
+        <p id="sectionTitle" class="form-header">User Profile</p>
+        <form method="POST" action="/user/update">
+            <label>Username:</label>
+            <input type="text" id="username" name="username" ng-model="user.username" disabled><br>
+            <label>Email:</label>
+            <input type="email" id="email" name="email" ng-model="user.email"><br>
+            <label>Favorite Color:</label>
+            <input type="text" id="color" name="color" ng-model="user.color"><br>
+            <input type="submit" id="save" value="Save">
+        </form>
+    </div>
+    <form method="POST" action="/user/delete">
+        <input type="submit" id="delete" value="Delete User">
+    </form>
+    <hr>
+    <span id="userMsg">
+    <%= msg %>
+    </span>
+    <script src="http://code.angularjs.org/1.2.9/angular.min.js"></script>
+    <script src="/static/js/my_app.js"></script>
+    <a id="homeLink" href="/">Home</a>
 </body>
+
 </html>
 ```
+
 You will also need static/css/styles.css
-```
+
+```css
 div.form-container{
   display: inline-block;
   border: 4px ridge blue;
@@ -383,7 +421,9 @@ input[type=submit]{
   margin-left:85px;
 }
 ```
+
 And you will need the angular controller "static/js/my_app.js"
+
 ```js
 angular.module('myApp', []).
   controller('myController', ['$scope', '$http', 
